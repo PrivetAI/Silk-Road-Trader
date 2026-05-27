@@ -315,11 +315,13 @@ struct CaravanSave: Codable {
 
 // MARK: - Travel outcome (transient, not persisted)
 
-struct CaravanTravelOutcome {
+struct CaravanTravelOutcome: Identifiable {
     enum Kind { case safe, bandits, sandstorm, oasis, tip }
+    var id: Int          // set to save.day at the time of travel (unique per leg)
     var kind: Kind
     var title: String
     var detail: String
     var goldDelta: Int
     var extraDays: Int
+    var defended: Bool   // true only when bandit guards drove raiders off
 }

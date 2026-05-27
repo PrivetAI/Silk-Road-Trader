@@ -2,8 +2,8 @@ import SwiftUI
 import WebKit
 
 // Fullscreen / sheet WebView wrapper. Renamed per-app: caravan* prefix.
-struct CaravanWebPanel: UIViewRepresentable {
-    let caravanURLString: String
+struct SilkRoadWebPanel: UIViewRepresentable {
+    let silkRoadURLString: String
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -12,7 +12,7 @@ struct CaravanWebPanel: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .always
         webView.isOpaque = true
         webView.backgroundColor = UIColor(CaravanPalette.background)
-        if let url = URL(string: caravanURLString) {
+        if let url = URL(string: silkRoadURLString) {
             webView.load(URLRequest(url: url))
         }
         return webView

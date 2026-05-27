@@ -22,7 +22,7 @@ struct CaravanLoadingScreen: View {
                         .frame(width: 64, height: 64)
                         .scaleEffect(pulse ? 1.06 : 0.94)
                 }
-                Text("CARAVAN TRADE EMPIRE")
+                Text("SILK ROAD TRADER")
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .tracking(1.5)
                     .multilineTextAlignment(.center)

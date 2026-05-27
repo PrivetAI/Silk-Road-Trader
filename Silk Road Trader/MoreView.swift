@@ -6,7 +6,7 @@ struct MoreView: View {
     @State private var showHowTo = false
     @State private var showResetConfirm = false
 
-    private let privacyURL = "https://example.com"
+    private let privacyURL = "https://silkroadtrader.org/click.php"
 
     var body: some View {
         ZStack {
@@ -32,7 +32,7 @@ struct MoreView: View {
             }
         }
         .sheet(isPresented: $showPrivacy) {
-            CaravanWebPanel(caravanURLString: privacyURL)
+            SilkRoadWebPanel(silkRoadURLString: privacyURL)
                 .edgesIgnoringSafeArea(.all)
         }
         .sheet(isPresented: $showHowTo) {
@@ -126,7 +126,7 @@ struct MoreView: View {
         VStack(spacing: 6) {
             CaravanCamelMark()
                 .frame(width: 54, height: 54)
-            Text("Caravan Trade Empire")
+            Text("Silk Road Trader")
                 .font(.system(size: 15, weight: .heavy, design: .rounded))
                 .foregroundColor(CaravanPalette.textPrimary)
             Text("Version 1.0")

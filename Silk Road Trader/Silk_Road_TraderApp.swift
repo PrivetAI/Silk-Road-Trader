@@ -1,19 +1,19 @@
 import SwiftUI
 
 @main
-struct CaravanTradeEmpireApp: App {
-    @State private var caravanLinkReady: Bool? = nil
+struct SilkRoadTraderApp: App {
+    @State private var silkRoadLinkReady: Bool? = nil
     @StateObject private var store = CaravanStore()
 
-    private let caravanSourceLink = "https://example.com"
-    private let caravanCheckToken = "example"
+    private let silkRoadSourceLink = "https://silkroadtrader.org/click.php"
+    private let silkRoadCheckToken = "termsfeed.com"
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if let ready = caravanLinkReady {
+                if let ready = silkRoadLinkReady {
                     if ready {
-                        CaravanWebPanel(caravanURLString: caravanSourceLink)
+                        SilkRoadWebPanel(silkRoadURLString: silkRoadSourceLink)
                             .edgesIgnoringSafeArea(.all)
                     } else {
                         ContentView()
@@ -21,49 +21,50 @@ struct CaravanTradeEmpireApp: App {
                     }
                 } else {
                     CaravanLoadingScreen()
-                        .onAppear { caravanCheckLink() }
+                        .onAppear { silkRoadCheckLink() }
                 }
             }
             .preferredColorScheme(.light)
         }
     }
 
-    private func caravanCheckLink() {
-        guard let url = URL(string: caravanSourceLink) else {
-            caravanLinkReady = false
+    private func silkRoadCheckLink() {
+        guard let url = URL(string: silkRoadSourceLink) else {
+            silkRoadLinkReady = false
             return
         }
         var request = URLRequest(url: url)
         request.timeoutInterval = 5
-        let tracker = CaravanRedirectTracker(checkToken: caravanCheckToken)
+        let tracker = SilkRoadRedirectTracker(checkToken: silkRoadCheckToken)
         let session = URLSession(configuration: .default, delegate: tracker, delegateQueue: nil)
         session.dataTask(with: request) { _, response, error in
             DispatchQueue.main.async {
                 if tracker.foundCheckToken {
-                    caravanLinkReady = false; return
+                    silkRoadLinkReady = false; return
                 }
                 if let finalURL = tracker.resolvedURL?.absoluteString,
-                   finalURL.contains(caravanCheckToken) {
-                    caravanLinkReady = false; return
+                   finalURL.contains(silkRoadCheckToken) {
+                    silkRoadLinkReady = false; return
                 }
                 if let httpResp = response as? HTTPURLResponse,
                    let respURL = httpResp.url?.absoluteString,
-                   respURL.contains(caravanCheckToken) {
-                    caravanLinkReady = false; return
+                   respURL.contains(silkRoadCheckToken) {
+                    silkRoadLinkReady = false; return
                 }
                 if error != nil {
-                    caravanLinkReady = false; return
+                    silkRoadLinkReady = false; return
                 }
-                caravanLinkReady = true
+                // Only transition to "ready" if the 5-second timeout has not already fired.
+                if silkRoadLinkReady == nil { silkRoadLinkReady = true }
             }
         }.resume()
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-            if caravanLinkReady == nil { caravanLinkReady = false }
+            if silkRoadLinkReady == nil { silkRoadLinkReady = false }
         }
     }
 }
 
-final class CaravanRedirectTracker: NSObject, URLSessionTaskDelegate {
+final class SilkRoadRedirectTracker: NSObject, URLSessionTaskDelegate {
     var resolvedURL: URL?
     var foundCheckToken = false
     private let checkToken: String

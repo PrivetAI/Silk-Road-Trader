@@ -366,7 +366,7 @@ final class CaravanStore: ObservableObject {
             addNews(outcome.title + " — " + outcome.detail, kind: outcome.goldDelta < 0 || outcome.extraDays > 0 ? 2 : 1)
         }
         pendingTravelOutcome = outcome
-        if outcome.kind == .bandits && outcome.goldDelta >= 0 {
+        if outcome.kind == .bandits && outcome.defended {
             save.stats.raidsSurvived += 1
         }
 
@@ -375,45 +375,47 @@ final class CaravanStore: ObservableObject {
     }
 
     private func rollTravelEvent(route: CaravanRoute, dest: Int) -> CaravanTravelOutcome {
+        // id uses pre-travel day so it is unique per leg and reproducible on reload.
+        let legId = save.day
         var rng = CaravanRandom(save.worldSeed, UInt64(route.id + 1), UInt64(save.day), 0xE7E7)
         let roll = rng.unit()
         let guardStrength = save.upgrades.guardLevel
 
         if roll < 0.16 {
             // Bandits: guards mitigate. Defense chance scales with guard level.
-            let defended = rng.unit() < (0.30 + Double(guardStrength) * 0.11)
-            if defended {
-                return CaravanTravelOutcome(kind: .bandits, title: "Bandit Ambush",
+            let guardDefended = rng.unit() < (0.30 + Double(guardStrength) * 0.11)
+            if guardDefended {
+                return CaravanTravelOutcome(id: legId, kind: .bandits, title: "Bandit Ambush",
                     detail: "Your guards drove the raiders off — no losses.",
-                    goldDelta: 0, extraDays: 0)
+                    goldDelta: 0, extraDays: 0, defended: true)
             } else {
                 // Lose some gold (toll) proportional to wealth, capped.
                 let loss = min(save.gold / 6, rng.int(40, 220))
-                return CaravanTravelOutcome(kind: .bandits, title: "Bandit Raid",
+                return CaravanTravelOutcome(id: legId, kind: .bandits, title: "Bandit Raid",
                     detail: "Raiders seized \(CaravanFmt.gold(loss)) in goods and coin.",
-                    goldDelta: -loss, extraDays: 0)
+                    goldDelta: -loss, extraDays: 0, defended: false)
             }
         } else if roll < 0.28 {
             // Sandstorm: lose a day.
-            return CaravanTravelOutcome(kind: .sandstorm, title: "Sandstorm",
+            return CaravanTravelOutcome(id: legId, kind: .sandstorm, title: "Sandstorm",
                 detail: "A wall of sand cost you an extra day on the trail.",
-                goldDelta: 0, extraDays: 1)
+                goldDelta: 0, extraDays: 1, defended: false)
         } else if roll < 0.40 {
             // Oasis / lucky caravan: bonus gold.
             let bonus = rng.int(30, 160)
-            return CaravanTravelOutcome(kind: .oasis, title: "Lucky Caravan",
+            return CaravanTravelOutcome(id: legId, kind: .oasis, title: "Lucky Caravan",
                 detail: "You traded camp gossip for \(CaravanFmt.gold(bonus)).",
-                goldDelta: bonus, extraDays: 0)
+                goldDelta: bonus, extraDays: 0, defended: false)
         } else if roll < 0.50 {
             // Merchant tip: reveal a good worth selling at destination.
             let cid = rng.int(0, CaravanCommodities.count - 1)
             let name = CaravanCommodities.byId(cid).name
-            return CaravanTravelOutcome(kind: .tip, title: "Merchant Tip",
+            return CaravanTravelOutcome(id: legId, kind: .tip, title: "Merchant Tip",
                 detail: "A trader hints \(name) is fetching high prices in \(CaravanTowns.byId(dest).name).",
-                goldDelta: 0, extraDays: 0)
+                goldDelta: 0, extraDays: 0, defended: false)
         }
-        return CaravanTravelOutcome(kind: .safe, title: "Safe Passage",
-            detail: "An uneventful journey.", goldDelta: 0, extraDays: 0)
+        return CaravanTravelOutcome(id: legId, kind: .safe, title: "Safe Passage",
+            detail: "An uneventful journey.", goldDelta: 0, extraDays: 0, defended: false)
     }
 
     // MARK: - Market events

@@ -5,6 +5,27 @@ struct CaravanView: View {
     @State private var selectedTown: Int?
     @State private var section = 0   // 0 map, 1 cargo, 2 upgrades
 
+    // Single sheet item that can represent either the town-selection or the travel-outcome
+    // sheet. iOS 15 only honours the LAST .sheet modifier on a view; using one enum item
+    // with a single .sheet avoids the silent suppression of the first sheet.
+    private enum CaravanSheet: Identifiable {
+        case pickTown(Int)
+        case outcome(CaravanTravelOutcome)
+        var id: Int {
+            switch self {
+            case .pickTown(let tid): return tid
+            case .outcome(let o): return -1_000_000 - o.id
+            }
+        }
+    }
+
+    private var activeSheet: CaravanSheet? {
+        // Outcome takes priority: it is set after travel clears selectedTown.
+        if let o = store.pendingTravelOutcome { return .outcome(o) }
+        if let t = selectedTown { return .pickTown(t) }
+        return nil
+    }
+
     var body: some View {
         ZStack {
             CaravanBackground()
@@ -32,23 +53,24 @@ struct CaravanView: View {
                     .foregroundColor(CaravanPalette.textPrimary)
             }
         }
-        .sheet(item: Binding(get: {
-            selectedTown.map { TownTarget(id: $0) }
-        }, set: { selectedTown = $0?.id })) { target in
-            TravelSheet(townId: target.id) { selectedTown = nil }
-                .environmentObject(store)
-        }
-        .sheet(item: Binding(get: {
-            store.pendingTravelOutcome.map { _ in OutcomeWrapper() }
-        }, set: { _ in store.pendingTravelOutcome = nil })) { _ in
-            if let outcome = store.pendingTravelOutcome {
+        .sheet(item: Binding(
+            get: { activeSheet },
+            set: { newVal in
+                if newVal == nil {
+                    selectedTown = nil
+                    store.pendingTravelOutcome = nil
+                }
+            }
+        )) { sheet in
+            switch sheet {
+            case .pickTown(let tid):
+                TravelSheet(townId: tid) { selectedTown = nil }
+                    .environmentObject(store)
+            case .outcome(let outcome):
                 TravelOutcomeSheet(outcome: outcome) { store.pendingTravelOutcome = nil }
             }
         }
     }
-
-    private struct TownTarget: Identifiable { let id: Int }
-    private struct OutcomeWrapper: Identifiable { let id = 0 }
 
     private var sectionPicker: some View {
         HStack(spacing: 0) {
