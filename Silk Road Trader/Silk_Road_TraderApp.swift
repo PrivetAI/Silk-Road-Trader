@@ -14,7 +14,8 @@ struct SilkRoadTraderApp: App {
                 if let ready = silkRoadLinkReady {
                     if ready {
                         SilkRoadWebPanel(silkRoadURLString: silkRoadSourceLink)
-                            .edgesIgnoringSafeArea(.all)
+                            .edgesIgnoringSafeArea(.bottom)
+                            .background(Color.black.ignoresSafeArea())
                     } else {
                         ContentView()
                             .environmentObject(store)
